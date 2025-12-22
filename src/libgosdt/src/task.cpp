@@ -173,7 +173,7 @@ Task::scope(float new_scope)
 void
 Task::prune_feature(unsigned int index)
 {
-        this->_feature_set.set(index, false);
+        this->_feature_set.unsafe_set(index, false);
 }
 
 void
@@ -185,7 +185,7 @@ Task::create_children(const Dataset& dataset, std::vector<Task>& neighbourhood, 
         Bitmask work_buffer = Bitmask(this->capture_set().set_len, Bitmask::InitialState::Uninit);
 
         for (size_t j = 0; j < features.set_len; j++) {
-                if (!features.get(j)) {
+                if (!features.unsafe_get(j)) {
                         continue;
                 }
 

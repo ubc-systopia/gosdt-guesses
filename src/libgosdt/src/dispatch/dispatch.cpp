@@ -107,7 +107,7 @@ Optimizer::load_children(Task& task, Bitmask const& signals, unsigned int id)
         for (bound_iterator iterator = bounds->second.begin(); iterator != bounds->second.end(); ++iterator) {
                 int feature = std::get<0>(*iterator);
 
-                if (signals.get(feature)) { // An update is pending
+                if (signals.unsafe_get(feature)) { // An update is pending
                         bool ready = true;
                         for (int k = 0; k < 2; ++k) {
                                 vertex_accessor child;
@@ -226,7 +226,7 @@ Optimizer::store_children(Task& task, unsigned int id)
         float lower = task.base_objective(), upper = task.base_objective();
         Bitmask const& features = task.feature_set();
         for (size_t j = 0; j < features.set_len; j++) {
-                if (!features.get(j)) {
+                if (!features.unsafe_get(j)) {
                         continue;
                 }
 
@@ -294,11 +294,11 @@ Optimizer::link_to_parent(Bitmask const& parent,
         // for (int j_begin = 0, j_end = 0; features.scan_range(true, j_begin, j_end); j_begin = j_end) {
         // for (int j = j_begin; j < j_end; ++j) {
         for (size_t j = 0; j < features.set_len; j++) {
-                if (!features.get(j)) {
+                if (!features.unsafe_get(j)) {
                         continue;
                 }
 
-                int feature = (signs.get(j) ? 1 : -1) * (j + 1);
+                int feature = (signs.unsafe_get(j) ? 1 : -1) * (j + 1);
                 m_graph.translations.insert(
                   std::make_pair(std::make_pair(parent, feature), order)); // insert translation
                 m_graph.children.insert(std::make_pair(std::make_pair(parent, feature),
@@ -307,7 +307,7 @@ Optimizer::link_to_parent(Bitmask const& parent,
                                      self); // insert backward look-up entry
                 std::pair<adjacency_iterator, bool> insertion = parents->second.insert(std::make_pair(
                   parent, std::make_pair(Bitmask(m_dataset.m_number_features, Bitmask::InitialState::Zero), scope)));
-                insertion.first->second.first.set(j, true);
+                insertion.first->second.first.unsafe_set(j, true);
                 insertion.first->second.second = std::min(insertion.first->second.second, scope);
         }
         // }

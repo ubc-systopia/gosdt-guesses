@@ -41,9 +41,9 @@ Message::exploration(Bitmask const& sender,
         if (feature != 0) {
                 this->features.memzero();
                 // this->features.clear();
-                this->features.set(std::abs(feature) - 1, true);
+                this->features.unsafe_set(std::abs(feature) - 1, true);
                 this->signs.memzero();
-                this->signs.set(std::abs(feature) - 1, feature > 0);
+                this->signs.unsafe_set(std::abs(feature) - 1, feature > 0);
         }
 
         this->scope = scope;

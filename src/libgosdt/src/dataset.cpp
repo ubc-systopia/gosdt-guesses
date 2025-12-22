@@ -217,13 +217,13 @@ Dataset::construct_bitmasks(const Matrix<bool>& input_data)
         // constructing Bitmasks.
         for (size_t row = 0; row < m_number_rows; row++) {
                 for (size_t col = 0; col < m_number_features; col++) {
-                        m_row_view_features[row].set(col, input_data(row, col));
-                        m_col_view_features[col].set(row, input_data(row, col));
+                        m_row_view_features[row].unsafe_set(col, input_data(row, col));
+                        m_col_view_features[col].unsafe_set(row, input_data(row, col));
                 }
 
                 for (size_t tar = 0; tar < m_number_targets; tar++) {
-                        m_row_view_targets[row].set(tar, input_data(row, m_number_features + tar));
-                        m_col_view_targets[tar].set(row, input_data(row, m_number_features + tar));
+                        m_row_view_targets[row].unsafe_set(tar, input_data(row, m_number_features + tar));
+                        m_col_view_targets[tar].unsafe_set(row, input_data(row, m_number_features + tar));
                 }
         }
 }
@@ -274,14 +274,14 @@ Dataset::construct_majority_bitmask()
                         vec.resize(m_number_targets);
                 }
                 for (size_t j = 0; j < vec.size(); j++) {
-                        vec[j] += m_row_view_targets[i].get(j);
+                        vec[j] += m_row_view_targets[i].unsafe_get(j);
                 }
 
                 // if (target_distributions[id].size() != m_number_targets) {
                 //         target_distributions[id].resize(m_number_targets, 0);
                 // }
                 // for (size_t j = 0; j < m_number_targets; j++) {
-                //         target_distributions[id][j] += m_row_view_targets[i].get(j);
+                //         target_distributions[id][j] += m_row_view_targets[i].unsafe_get(j);
                 // }
         }
 
@@ -314,7 +314,7 @@ Dataset::construct_majority_bitmask()
                         throw std::invalid_argument(
                           "During dataset processing, a dataset row was found, which contains no target values.");
                 }
-                m_majority_bitmask.set(i, minimizer == empirical_target);
+                m_majority_bitmask.unsafe_set(i, minimizer == empirical_target);
         }
 }
 
@@ -324,7 +324,7 @@ Dataset::construct_reference_bitmasks(const Matrix<bool>& reference_matrix)
         m_reference_targets = std::vector<Bitmask>(m_number_targets, { m_number_rows, Bitmask::InitialState::Uninit });
         for (size_t j = 0; j < m_number_targets; j++) {
                 for (size_t i = 0; i < m_number_rows; i++) {
-                        m_reference_targets.value()[j].set(i, reference_matrix(i, j));
+                        m_reference_targets.value()[j].unsafe_set(i, reference_matrix(i, j));
                 }
         }
 }
@@ -336,10 +336,10 @@ Dataset::save(const std::string& filename) const
         Matrix<bool> input_data(m_number_rows, m_number_features + m_number_targets);
         for (size_t i = 0; i < m_number_rows; i++) {
                 for (size_t j = 0; j < m_number_features; j++) {
-                        input_data(i, j) = m_row_view_features[i].get(j);
+                        input_data(i, j) = m_row_view_features[i].unsafe_get(j);
                 }
                 for (size_t j = 0; j < m_number_targets; j++) {
-                        input_data(i, m_number_features + j) = m_row_view_targets[i].get(j);
+                        input_data(i, m_number_features + j) = m_row_view_targets[i].unsafe_get(j);
                 }
         }
 
@@ -357,7 +357,7 @@ Dataset::save(const std::string& filename) const
                 reference_matrix = Matrix<bool>(m_number_rows, m_number_targets);
                 for (size_t j = 0; j < m_number_targets; j++) {
                         for (size_t i = 0; i < m_number_rows; i++) {
-                                reference_matrix(i, j) = m_reference_targets.value()[j].get(i);
+                                reference_matrix(i, j) = m_reference_targets.value()[j].unsafe_get(i);
                         }
                 }
         }

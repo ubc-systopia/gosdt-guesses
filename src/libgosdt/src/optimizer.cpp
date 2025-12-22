@@ -238,7 +238,7 @@ Optimizer::send_explorers(Task& parent, float new_scope, unsigned int id)
 
         const Bitmask& features = parent.feature_set();
         for (size_t j = 0; j < features.set_len; j++) {
-                if (!features.get(j)) {
+                if (!features.unsafe_get(j)) {
                         continue;
                 }
 
@@ -298,7 +298,7 @@ Optimizer::send_explorer(Task& parent, const Task& child, float scope, int featu
                         std::pair<adjacency_iterator, bool> insertion = parents->second.insert(std::make_pair(
                           parent.capture_set(),
                           std::make_pair(Bitmask(m_dataset.m_number_features, Bitmask::InitialState::Uninit), scope)));
-                        insertion.first->second.first.set(std::abs(feature) - 1, true);
+                        insertion.first->second.first.unsafe_set(std::abs(feature) - 1, true);
                         insertion.first->second.second = std::min(insertion.first->second.second, scope);
                         child->second.scope(scope);
                         send = false;

@@ -1,16 +1,10 @@
 #include <bitmask.hpp>
 
-#include "utils/logging.hpp"
-
 #include <cassert>
 #include <cstring>
-#include <filesystem>
 #include <gmp.h>
-#include <memory>
 #include <oneapi/tbb/scalable_allocator.h>
 #include <optional>
-
-#define gosdt_log(X) (NULL);
 
 static const mp_limb_t FULL_LIMB = ~mp_limb_t(0);
 static const mp_limb_t EMPTY_LIMB = mp_limb_t(0);
@@ -73,7 +67,6 @@ Bitmask::Bitmask(u16 size, i8 depth, InitialState state)
 
 Bitmask::~Bitmask()
 {
-        gosdt_log("Bitmask::~Bitmask()");
         Bitmask::allocator.deallocate(data, limb_len);
         set_len = -1;
         limb_len = -1;
@@ -84,7 +77,6 @@ Bitmask::~Bitmask()
 
 Bitmask::Bitmask(const Bitmask& other)
 {
-        gosdt_log("Bitmask::copy_construct");
         set_len = other.set_len;
         limb_len = other.limb_len;
         block_len = other.block_len;
@@ -95,7 +87,6 @@ Bitmask::Bitmask(const Bitmask& other)
 
 Bitmask::Bitmask(Bitmask&& other) noexcept
 {
-        gosdt_log("Bitmask::move_construct");
         set_len = other.set_len;
         limb_len = other.limb_len;
         block_len = other.block_len;
@@ -112,7 +103,6 @@ Bitmask::Bitmask(Bitmask&& other) noexcept
 Bitmask&
 Bitmask::operator=(const Bitmask& other)
 {
-        gosdt_log("Bitmask::copy_asign");
         if (set_len == other.set_len) {
                 assert(limb_len == other.limb_len);
                 assert(block_len == other.block_len);
@@ -141,7 +131,6 @@ Bitmask::operator=(const Bitmask& other)
 Bitmask&
 Bitmask::operator=(Bitmask&& other) noexcept
 {
-        gosdt_log("Bitmask::move_asign");
         if (data != nullptr) {
                 allocator.deallocate(data, limb_len);
         }
@@ -173,7 +162,7 @@ Bitmask::memfill()
 }
 
 bool
-Bitmask::get(u16 index) const
+Bitmask::unsafe_get(u16 index) const
 {
         u64 limb_index = index / mp_bits_per_limb;
         u64 bit_index = index % mp_bits_per_limb;
@@ -182,7 +171,7 @@ Bitmask::get(u16 index) const
 }
 
 void
-Bitmask::set(u16 index, bool value)
+Bitmask::unsafe_set(u16 index, bool value)
 {
         size_t limb_index = index / mp_bits_per_limb;
         size_t bit_index = index % mp_bits_per_limb;
@@ -284,7 +273,7 @@ Bitmask::to_string() const
         std::string str;
         str.resize(set_len);
         for (u16 i = 0; i < set_len; i++) {
-                str[i] = get(i) ? '1' : '0';
+                str[i] = unsafe_get(i) ? '1' : '0';
         }
         return str;
 }
