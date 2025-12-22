@@ -158,6 +158,7 @@ Thumbs.db
 # Common editor files
 *~
 *.swp
+.idea/
 
 # Cmake files
 compile_commands.json
