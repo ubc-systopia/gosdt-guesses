@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(TARGET "_libgosdt")
 set(CLI_TARGET "gosdt_cli")
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE INTERNAL "")
+
 message(STATUS "PATH environment variable: $ENV{PATH}")
 message(STATUS "LD_LIBRARY_PATH environment variable: $ENV{LD_LIBRARY_PATH}")
 
@@ -66,8 +68,3 @@ if (SKBUILD)
   target_link_libraries(${TARGET} PRIVATE nlohmann_json::nlohmann_json)
 endif()
 target_link_libraries(${CLI_TARGET} PRIVATE nlohmann_json::nlohmann_json)
-
-# Generate compile_commands.json for vscode
-set(CMAKE_EXPORT_COMPILE_COMMANDS
-    ON
-    CACHE INTERNAL "")
